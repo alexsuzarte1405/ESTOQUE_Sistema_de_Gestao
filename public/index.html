@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#f4f6fa" />
+  <meta name="description" content="Estoque: gestão de produtos, categorias e movimentações." />
+  <title>Estoque | Central de Gestão</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/app.js" defer></script>
+  <script src="/sales.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Menu principal">
+      <a class="brand" href="#inicio"><span class="brand-mark">E<span class="brand-spark">.</span></span><span>Estoque<small>PLATAFORMA DE GESTÃO</small></span></a>
+      <div class="side-label">AMBIENTE DE TRABALHO</div>
+      <nav class="navigation">
+        <a href="#inicio" class="nav-link active" data-section="inicio"><span class="nav-icon">▦</span> Visão geral</a>
+        <a href="#produtos" class="nav-link" data-section="produtos"><span class="nav-icon">▤</span> Produtos</a>
+        <a href="#categorias" class="nav-link" data-section="categorias"><span class="nav-icon">◫</span> Categorias</a>
+        <a href="#vendas" class="nav-link" data-section="vendas"><span class="nav-icon">▣</span> Vendas</a>
+        <a href="#validades" class="nav-link" data-section="validades"><span class="nav-icon">◷</span> Validades</a>
+        <a href="#movimentacoes" class="nav-link" data-section="movimentacoes"><span class="nav-icon">⇄</span> Movimentações</a>
+      </nav>
+      <div class="side-label tools-label">ACESSO RÁPIDO</div>
+      <div class="side-tools"><button data-open="produto">＋ Cadastrar produto</button><button type="button" id="sidebar-new-sale">▣ Nova venda</button><button data-open="movimentacao">⇄ Nova movimentação</button></div>
+      <div class="side-foot"><span class="dot"></span> Sistema de gestão <small>Estoque e movimentações integrados</small></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar"><div class="top-title"><span class="eyebrow">ESTOQUE / ÁREA ADMINISTRATIVA</span><strong id="page-title">Visão geral</strong></div><div class="top-actions"><span id="db-pill" class="status-pill">Conferindo conexão…</span><button class="icon-btn" id="refresh" title="Atualizar dados" aria-label="Atualizar dados">↻</button><span class="avatar" title="Área administrativa">ES</span></div></header>
+      <main class="content">
+        <section id="inicio" class="dashboard-section">
+          <div class="page-intro"><div><span class="eyebrow">CENTRAL DE OPERAÇÕES</span><h1>Visão geral do estoque</h1><p>Indicadores atualizados, produtos e movimentações em um só painel.</p></div><div class="page-actions"><button class="btn outline" id="export-csv" type="button">↓ Exportar produtos</button><button class="btn primary" data-open="produto">＋ Novo produto</button></div></div>
+          <section class="metrics" aria-label="Indicadores do estoque">
+            <article class="metric"><span class="metric-icon blue">▣</span><span class="metric-caption">Produtos cadastrados</span><strong id="m-products">—</strong><small>Itens no catálogo</small></article>
+            <article class="metric"><span class="metric-icon orange">!</span><span class="metric-caption">Precisam de reposição</span><strong id="m-low">—</strong><small>Estoque abaixo do mínimo</small></article>
+            <article class="metric"><span class="metric-icon green">⇄</span><span class="metric-caption">Movimentações registradas</span><strong id="m-moves">—</strong><small>Entradas e saídas</small></article>
+            <article class="metric"><span class="metric-icon red">◷</span><span class="metric-caption">Lotes vencidos</span><strong id="m-expired">—</strong><small>Exigem atenção</small></article>
+            <article class="metric"><span class="metric-icon orange">◴</span><span class="metric-caption">Próximos de vencer</span><strong id="m-soon">—</strong><small>Em até 30 dias</small></article>
+            <article class="metric"><span class="metric-icon green">R$</span><span class="metric-caption">Vendas concluídas</span><strong id="m-sales">—</strong><small>Faturamento registrado</small></article>
+            <article class="metric"><span class="metric-icon violet">R$</span><span class="metric-caption">Valor em estoque</span><strong id="m-value">—</strong><small>Saldo × preço unitário</small></article>
+          </section>
+          <div class="dashboard-grid triple">
+            <section class="panel dashboard-panel"><div class="section-head"><div><span class="eyebrow">ANÁLISE DE ESTOQUE</span><h2>Distribuição dos produtos</h2><p>Situação atual dos itens cadastrados.</p></div><span class="panel-symbol">◕</span></div><div class="distribution"><div class="donut" id="stock-donut" aria-label="Distribuição de itens normais e com estoque baixo"><span id="donut-total">0<small>produtos</small></span></div><div class="legend"><div><i class="legend-dot good"></i><span>Em dia</span><strong id="legend-good">0</strong></div><div><i class="legend-dot warning"></i><span>Estoque baixo</span><strong id="legend-low">0</strong></div><div class="legend-hint">O alerta considera o estoque mínimo configurado para cada produto.</div></div></div></section>
+            <section class="panel dashboard-panel"><div class="section-head"><div><span class="eyebrow">AÇÃO NECESSÁRIA</span><h2>Reposição prioritária</h2><p>Produtos que exigem atenção.</p></div><button class="text-link" id="show-low" type="button">Ver produtos →</button></div><div id="low-stock-list" class="alert-list"><div class="empty">Carregando alertas…</div></div></section>
+            <section class="panel dashboard-panel" aria-label="Alertas de vencimento"><div class="section-head"><div><span class="eyebrow">CONTROLE DE VALIDADE</span><h2>Alertas de vencimento</h2><p>Produtos vencidos e próximos do vencimento.</p></div><a class="text-link" href="#validades">Ver validades →</a></div><div id="validity-alert-list" class="alert-list"><div class="empty">Carregando alertas…</div></div></section>
+          </div>
+        </section>
+        <section id="produtos" class="panel section-space"><div class="section-head"><div><span class="eyebrow">CONTROLE OPERACIONAL</span><h2>Produtos</h2><p>Consulte, edite e acompanhe o saldo de cada item.</p></div><button class="btn primary" data-open="produto">＋ Adicionar produto</button></div><div class="toolbar"><label class="searchbox"><span>⌕</span><input id="product-search" placeholder="Pesquisar pelo nome do produto..." aria-label="Pesquisar produto" /></label><select id="filter-category" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select><label class="checkline"><input type="checkbox" id="filter-low" /> Somente estoque baixo</label></div><div class="table-wrap"><table><thead><tr><th>PRODUTO</th><th>CATEGORIA</th><th>PREÇO</th><th>QUANTIDADE</th><th>ESTOQUE MÍN.</th><th>SITUAÇÃO</th><th>AÇÕES</th></tr></thead><tbody id="product-rows"><tr><td colspan="7" class="empty">Carregando produtos...</td></tr></tbody></table></div></section>
+        <section id="validades" class="panel section-space"><div class="section-head"><div><span class="eyebrow">RASTREABILIDADE E PREVENÇÃO DE PERDAS</span><h2>Controle de validade por lote</h2><p>Veja datas, quantidades e riscos de vencimento. Os lotes vencidos não são usados nas saídas.</p></div><button class="btn outline" data-open="movimentacao">＋ Entrada de lote</button></div><div class="toolbar"><label class="searchbox"><span>⌕</span><input id="lot-search" placeholder="Buscar produto ou lote" aria-label="Buscar lote" /></label><select id="filter-expiry" aria-label="Situação da validade"><option value="todos">Todas as validades</option><option value="vencido">Vencidos</option><option value="proximo">Até 30 dias</option><option value="em_dia">Em dia</option><option value="sem_data">Sem data informada</option></select><label class="checkline"><input type="checkbox" id="filter-available" checked /> Com saldo</label></div><div class="table-wrap"><table><thead><tr><th>PRODUTO</th><th>LOTE</th><th>VALIDADE</th><th>QUANTIDADE</th><th>SITUAÇÃO</th><th>AÇÃO</th></tr></thead><tbody id="lot-rows"><tr><td colspan="6" class="empty">Carregando validades...</td></tr></tbody></table></div></section>
+
+        <section id="vendas" class="panel section-space sales-module">
+          <div class="section-head"><div><span class="eyebrow">PONTO DE VENDA INTEGRADO</span><h2>Vendas</h2><p>Finalize vendas e dê baixa automática no estoque disponível.</p></div><span class="tag">Integrado a produtos e lotes</span></div>
+          <div class="sales-grid">
+            <div class="sales-order">
+              <h3>Registrar nova venda</h3>
+              <div class="form-field"><label for="sale-product">Produto</label><select id="sale-product"><option value="">Carregando produtos...</option></select></div>
+              <div class="form-grid"><div class="form-field"><label for="sale-qty">Quantidade</label><input type="number" id="sale-qty" min="1" step="1" value="1"></div><div class="form-field"><label>&nbsp;</label><button type="button" class="btn primary" id="sale-add">＋ Adicionar ao carrinho</button></div></div>
+              <div class="table-wrap"><table class="sales-cart-table"><thead><tr><th>PRODUTO</th><th>QTD.</th><th>UNITÁRIO</th><th>SUBTOTAL</th><th></th></tr></thead><tbody id="sale-cart"><tr><td colspan="5" class="empty">Adicione um produto para começar.</td></tr></tbody></table></div>
+              <div class="sales-total"><span>Total a pagar</span><strong id="sale-total">R$ 0,00</strong></div>
+            </div>
+            <div class="sales-checkout">
+              <h3>Finalizar venda</h3>
+              <div class="form-field"><label for="sale-operator">Atendente / responsável</label><input id="sale-operator" maxlength="120" value="Atendente" placeholder="Nome do responsável"></div>
+              <div class="form-field"><label for="sale-payment">Forma de pagamento</label><select id="sale-payment"><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option><option value="cartao">Cartão</option><option value="outros">Outro</option></select></div>
+              <div class="form-field"><label for="sale-note">Observação (opcional)</label><input id="sale-note" maxlength="240" placeholder="Ex.: Venda no balcão"></div>
+              <button class="btn primary sales-confirm" type="button" id="sale-confirm" disabled>✓ Confirmar venda e baixar estoque</button>
+              <p class="hint">A baixa utiliza primeiro os lotes válidos mais próximos do vencimento. Produtos vencidos não entram na venda.</p>
+              <p class="sale-feedback" id="sale-feedback" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="section-head sales-history-head"><div><span class="eyebrow">REGISTROS COMERCIAIS</span><h2>Histórico de vendas</h2><p>Consulte os itens, valores, lotes e estornos.</p></div><select id="sale-status-filter" aria-label="Filtrar vendas"><option value="">Todas as vendas</option><option value="concluida">Concluídas</option><option value="cancelada">Canceladas</option></select></div>
+          <div class="table-wrap"><table class="sales-history-table"><thead><tr><th>VENDA</th><th>DATA</th><th>RESPONSÁVEL</th><th>PAGAMENTO</th><th>ITENS</th><th>TOTAL</th><th>SITUAÇÃO</th><th>AÇÕES</th></tr></thead><tbody id="sale-history"><tr><td colspan="8" class="empty">Carregando vendas...</td></tr></tbody></table></div>
+          <div id="sale-detail" class="sale-detail" hidden></div>
+        </section>
+        <div class="split section-space"><section id="categorias" class="panel"><div class="section-head"><div><span class="eyebrow">ORGANIZAÇÃO</span><h2>Categorias</h2><p>Organize os produtos por tipo.</p></div><button class="btn outline" data-open="categoria">＋ Nova categoria</button></div><div id="category-list" class="category-list"></div></section><section id="movimentacoes" class="panel"><div class="section-head"><div><span class="eyebrow">ATIVIDADE RECENTE</span><h2>Movimentações</h2><p>Registros de entradas e saídas.</p></div><button class="btn outline" data-open="movimentacao">＋ Registrar</button></div><div class="toolbar"><select id="filter-movement" aria-label="Filtrar movimentações"><option value="">Todas as movimentações</option><option value="entrada">Entradas</option><option value="saida">Saídas</option></select></div><div id="movement-list" class="movement-list"></div></section></div>
+        <footer>Estoque <span>•</span> Central de gestão de estoque</footer>
+      </main>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><span class="eyebrow" id="modal-caption">CADASTRO</span><h2 id="modal-title">Novo registro</h2></div><button class="close" id="close-modal" aria-label="Fechar">×</button></div><form id="modal-form"><div id="modal-fields"></div><div class="modal-footer"><button type="button" class="btn outline" id="cancel-modal">Cancelar</button><button type="submit" class="btn primary" id="modal-submit">Salvar</button></div></form></div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

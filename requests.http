@@ -1,0 +1,110 @@
+@base=http://localhost:3000/api
+
+### Conferir servidor
+GET {{base}}/saude
+
+### Categorias (GET)
+GET {{base}}/categorias
+
+### Criar categoria (POST)
+POST {{base}}/categorias
+Content-Type: application/json
+
+{"nome":"Bebidas","descricao":"Produtos líquidos"}
+
+### Categoria por id (GET) - substitua o UUID
+GET {{base}}/categorias/COLE-UUID-CATEGORIA
+
+### Editar categoria (PUT)
+PUT {{base}}/categorias/COLE-UUID-CATEGORIA
+Content-Type: application/json
+
+{"nome":"Bebidas geladas","descricao":"Bebidas e água"}
+
+### Excluir categoria (DELETE)
+DELETE {{base}}/categorias/COLE-UUID-CATEGORIA
+
+### Listar produtos (GET)
+GET {{base}}/produtos
+
+### Filtrar baixo estoque por query string
+GET {{base}}/produtos?estoqueBaixo=true
+
+### Criar produto (POST)
+POST {{base}}/produtos
+Content-Type: application/json
+
+{"nome":"Água 500ml","categoria_id":"COLE-UUID-CATEGORIA","preco":2.50,"quantidade":10,"estoque_minimo":5}
+
+### Buscar produto por ID (GET)
+GET {{base}}/produtos/COLE-UUID-PRODUTO
+
+### Editar produto (PUT)
+PUT {{base}}/produtos/COLE-UUID-PRODUTO
+Content-Type: application/json
+
+{"nome":"Água mineral sem gás","categoria_id":"COLE-UUID-CATEGORIA","preco":2.80,"estoque_minimo":5}
+
+### Excluir produto (DELETE) - apenas sem movimentacoes
+DELETE {{base}}/produtos/COLE-UUID-PRODUTO
+
+### Movimentações (GET)
+GET {{base}}/movimentacoes?tipo=entrada
+
+### Entrada (POST)
+POST {{base}}/movimentacoes
+Content-Type: application/json
+
+{"produto_id":"COLE-UUID-PRODUTO","tipo":"entrada","quantidade":5,"observacao":"Reposição"}
+
+### Saida (POST)
+POST {{base}}/movimentacoes
+Content-Type: application/json
+
+{"produto_id":"COLE-UUID-PRODUTO","tipo":"saida","quantidade":999,"observacao":"Teste de erro 400"}
+
+### Histórico (GET)
+GET {{base}}/produtos/COLE-UUID-PRODUTO/movimentacoes
+
+### Erro 400 (preco negativo)
+POST {{base}}/produtos
+Content-Type: application/json
+
+{"nome":"Produto errado","categoria_id":"COLE-UUID-CATEGORIA","preco":-5,"quantidade":1,"estoque_minimo":0}
+
+
+### Listar os lotes e o controle de validades
+GET http://localhost:3000/api/lotes
+
+### Alterar identificacao e validade de um lote (substitua UUID)
+PATCH http://localhost:3000/api/lotes/UUID
+Content-Type: application/json
+
+{"codigo":"L-001","validade":"2027-04-30"}
+
+### Listar vendas
+GET http://localhost:3000/api/vendas
+
+### Filtrar vendas concluidas
+GET http://localhost:3000/api/vendas?status=concluida
+
+### Finalizar venda; substitua UUID pelo ID de produto com saldo valido
+POST http://localhost:3000/api/vendas
+Content-Type: application/json
+
+{"itens":[{"produto_id":"COLE-UUID-DO-PRODUTO","quantidade":2}],"operador":"Atendente","forma_pagamento":"pix","observacao":"Venda teste"}
+
+### Consultar uma venda por ID
+GET http://localhost:3000/api/vendas/COLE-UUID-DA-VENDA
+
+### Cancelar venda e estornar lotes
+POST http://localhost:3000/api/vendas/COLE-UUID-DA-VENDA/cancelar
+Content-Type: application/json
+
+{}
+
+### Erro tratado: carrinho sem itens (400)
+POST http://localhost:3000/api/vendas
+Content-Type: application/json
+
+{"itens":[],"operador":"Atendente","forma_pagamento":"pix"}
