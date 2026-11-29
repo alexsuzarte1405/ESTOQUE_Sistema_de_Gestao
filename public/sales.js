@@ -1,86 +1,143 @@
-'use strict';
-// PDV independente da tela de cadastro: todo valor e saldo e revalidado pelo servidor.
-(() => {
-  const el = id => document.getElementById(id);
-  const safe = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const brl = n => Number(n || 0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-  const dt = v => new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
-  const cart = new Map();
-  let products = [], sales = [], busy = false;
-  async function request(path, options={}) {
-    const res = await fetch('/api'+path,{headers:{'Content-Type':'application/json'},...options});
-    const data=await res.json().catch(()=>({}));
-    if(!res.ok)throw new Error(data.erro || `Erro ${res.status}`);
-    return data;
+// Parte de vendas da tela: carrinho, finalizar venda, histórico, detalhes e cancelamento.
+// Usa as funções api, dinheiro, dataHora, seguro e avisar, que estão no app.js.
+// Deu certo: aviso no canto da tela. Deu erro: alert com a mensagem do servidor.
+
+let vendas = [];
+let carrinho = []; // cada item: { produto_id, nome, preco, quantidade }
+
+const nomesPagamento = { pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão', outros: 'Outro' };
+
+// Busca as vendas na API (é chamada pelo carregarTudo do app.js)
+async function carregarVendas() {
+  try {
+    vendas = await api('/vendas');
+  } catch (erro) {
+    alert('Não foi possível carregar as vendas: ' + erro.message);
+    return;
   }
-  function feedback(message,error=false){el('sale-feedback').textContent=message;el('sale-feedback').className=error?'sale-feedback error':'sale-feedback';}
-  function renderCart(){
-    const entries=[...cart.values()];
-    el('sale-cart').innerHTML=entries.length?entries.map(i=>`<tr><td>${safe(i.nome)}</td><td>${i.quantidade}</td><td>${brl(i.preco)}</td><td>${brl(i.preco*i.quantidade)}</td><td><button class="tiny danger" data-remove-sale="${i.id}" type="button">Remover</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Adicione um produto para começar.</td></tr>';
-    el('sale-total').textContent=brl(entries.reduce((sum,i)=>sum+i.preco*i.quantidade,0));
-    el('sale-confirm').disabled=!entries.length||busy;
+  mostrarVendas();
+  mostrarCarrinho();
+}
+
+// Histórico de vendas e o valor das vendas concluídas no painel
+function mostrarVendas() {
+  const filtro = document.getElementById('filtro-venda').value;
+  const lista = vendas.filter((v) => !filtro || v.status === filtro);
+
+  document.getElementById('lista-vendas').innerHTML = lista.length
+    ? lista.map((v) => `
+      <tr>
+        <td>#${v.numero}</td>
+        <td>${dataHora(v.criada_em)}</td>
+        <td>${seguro(v.operador)}</td>
+        <td>${nomesPagamento[v.forma_pagamento]}</td>
+        <td>${v.unidades}</td>
+        <td>${dinheiro(v.total)}</td>
+        <td><span class="${v.status}">${v.status === 'concluida' ? 'Concluída' : 'Cancelada'}</span></td>
+        <td class="acoes">
+          <button type="button" onclick="verDetalhes('${v.id}')">Detalhes</button>
+          ${v.status === 'concluida' ? `<button type="button" onclick="cancelarVenda('${v.id}')">Cancelar</button>` : ''}
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="8">Nenhuma venda encontrada.</td></tr>';
+
+  const faturamento = vendas.filter((v) => v.status === 'concluida').reduce((soma, v) => soma + v.total, 0);
+  document.getElementById('i-vendas').textContent = dinheiro(faturamento);
+}
+
+// Coloca o produto escolhido no carrinho (se já estiver lá, soma a quantidade)
+function adicionarAoCarrinho() {
+  const produto = produtos.find((p) => p.id === document.getElementById('venda-produto').value);
+  const quantidade = Number(document.getElementById('venda-quantidade').value);
+  if (!produto) return alert('Escolha um produto.');
+  if (!Number.isInteger(quantidade) || quantidade < 1) return alert('A quantidade deve ser um número inteiro maior que zero.');
+
+  const item = carrinho.find((i) => i.produto_id === produto.id);
+  const jaNoCarrinho = item ? item.quantidade : 0;
+  if (jaNoCarrinho + quantidade > produto.quantidade) {
+    return alert(`Só tem ${produto.quantidade} unidade(s) de ${produto.nome} no estoque.`);
   }
-  function renderProducts(){
-    const current=el('sale-product').value;
-    el('sale-product').innerHTML='<option value="">Selecione o produto</option>'+products.map(p=>`<option value="${p.id}">${safe(p.nome)} — ${brl(p.preco)} (saldo: ${p.quantidade})</option>`).join('');
-    if(products.some(p=>p.id===current))el('sale-product').value=current;
+
+  if (item) item.quantidade += quantidade;
+  else carrinho.push({ produto_id: produto.id, nome: produto.nome, preco: produto.preco, quantidade: quantidade });
+  mostrarCarrinho();
+}
+
+function removerDoCarrinho(posicao) {
+  carrinho.splice(posicao, 1);
+  mostrarCarrinho();
+}
+
+// Tabela do carrinho e o total
+function mostrarCarrinho() {
+  document.getElementById('carrinho').innerHTML = carrinho.length
+    ? carrinho.map((i, posicao) => `
+      <tr>
+        <td>${seguro(i.nome)}</td>
+        <td>${i.quantidade}</td>
+        <td>${dinheiro(i.preco)}</td>
+        <td>${dinheiro(i.preco * i.quantidade)}</td>
+        <td><button type="button" onclick="removerDoCarrinho(${posicao})">Remover</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="5">Carrinho vazio.</td></tr>';
+
+  const total = carrinho.reduce((soma, i) => soma + i.preco * i.quantidade, 0);
+  document.getElementById('venda-total').textContent = dinheiro(total);
+}
+
+// Envia o carrinho para a API. O servidor confere o saldo, grava a venda e dá baixa no estoque.
+async function confirmarVenda() {
+  if (carrinho.length === 0) return alert('Adicione pelo menos um produto ao carrinho.');
+  const botao = document.getElementById('botao-venda');
+  botao.disabled = true; // evita confirmar duas vezes
+  try {
+    const venda = await api('/vendas', 'POST', {
+      itens: carrinho.map((i) => ({ produto_id: i.produto_id, quantidade: i.quantidade })),
+      operador: document.getElementById('venda-operador').value,
+      forma_pagamento: document.getElementById('venda-pagamento').value,
+      observacao: document.getElementById('venda-observacao').value
+    });
+    carrinho = [];
+    document.getElementById('venda-observacao').value = '';
+    avisar(`Venda #${venda.numero} confirmada. Estoque atualizado.`);
+    carregarTudo(); // atualiza produtos, lotes, painel e vendas
+  } catch (erro) {
+    alert(erro.message);
+  } finally {
+    botao.disabled = false;
   }
-  function renderSales(){
-    const filtered=sales.filter(s=>!el('sale-status-filter').value||s.status===el('sale-status-filter').value);
-    el('sale-history').innerHTML=filtered.length?filtered.map(s=>`<tr><td>#${s.numero}</td><td>${dt(s.criada_em)}</td><td>${safe(s.operador)}</td><td>${safe(({pix:'Pix',dinheiro:'Dinheiro',cartao:'Cartão',outros:'Outro'})[s.forma_pagamento]||s.forma_pagamento)}</td><td>${s.unidades}</td><td>${brl(s.total)}</td><td><span class="tag ${s.status==='cancelada'?'low':''}">${s.status==='concluida'?'Concluída':'Cancelada'}</span></td><td><div class="actions"><button type="button" class="tiny" data-sale-detail="${s.id}">Detalhes</button>${s.status==='concluida'?`<button type="button" class="tiny danger" data-sale-cancel="${s.id}">Cancelar</button>`:''}</div></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Nenhuma venda encontrada.</td></tr>';
-    el('m-sales').textContent=brl(sales.filter(s=>s.status==='concluida').reduce((a,s)=>a+Number(s.total),0));
+}
+
+// Mostra os itens da venda e de quais lotes saiu cada um
+async function verDetalhes(id) {
+  try {
+    const venda = await api('/vendas/' + id);
+    document.getElementById('titulo-venda').textContent = `Venda #${venda.numero} (${venda.status === 'concluida' ? 'concluída' : 'cancelada'})`;
+    document.getElementById('info-venda').textContent = `${dataHora(venda.criada_em)} - ${venda.operador} - ${nomesPagamento[venda.forma_pagamento]}` +
+      (venda.observacao ? ' - ' + venda.observacao : '');
+    document.getElementById('itens-venda').innerHTML = venda.itens.map((i) => `
+      <tr>
+        <td>${seguro(i.nome_produto)}</td>
+        <td>${i.quantidade}</td>
+        <td>${dinheiro(i.preco_unitario)}</td>
+        <td>${dinheiro(i.subtotal)}</td>
+        <td>${i.lotes.map((l) => seguro(l.codigo) + ' (' + l.quantidade + ')').join(', ')}</td>
+      </tr>`).join('');
+    document.getElementById('total-venda').textContent = dinheiro(venda.total);
+    document.getElementById('janela-venda').showModal();
+  } catch (erro) {
+    alert(erro.message);
   }
-  async function load(){
-    try{
-      const results=await Promise.all([request('/produtos'),request('/vendas')]);
-      products=results[0];sales=results[1];renderProducts();renderSales();renderCart();
-    }catch(e){feedback('Não foi possível carregar Vendas. Execute sql/03_vendas.sql no Supabase. '+e.message,true);el('sale-history').innerHTML='<tr><td colspan="8" class="empty">Não foi possível carregar vendas.</td></tr>';el('m-sales').textContent='—';}
+}
+
+// Cancela a venda: o servidor devolve as unidades aos mesmos lotes (estorno)
+async function cancelarVenda(id) {
+  if (!confirm('Cancelar esta venda? As unidades voltam para o estoque e a venda fica no histórico como cancelada.')) return;
+  try {
+    await api('/vendas/' + id + '/cancelar', 'POST');
+    avisar('Venda cancelada. As unidades voltaram para o estoque.');
+    carregarTudo();
+  } catch (erro) {
+    alert(erro.message);
   }
-  function add(){
-    const product=products.find(p=>p.id===el('sale-product').value),qty=Number(el('sale-qty').value);
-    if(!product){feedback('Selecione um produto.',true);return;}
-    if(!Number.isSafeInteger(qty)||qty<1){feedback('Informe uma quantidade inteira positiva.',true);return;}
-    const previous=cart.get(product.id)?.quantidade||0;
-    if(previous+qty>product.quantidade){feedback(`Quantidade maior que o saldo total (${product.quantidade}).`,true);return;}
-    cart.set(product.id,{id:product.id,nome:product.nome,preco:Number(product.preco),quantidade:previous+qty});
-    feedback('Produto adicionado. O saldo válido será conferido ao finalizar.');renderCart();
-  }
-  async function checkout(){
-    if(busy||cart.size===0)return;
-    const operador=el('sale-operator').value.trim();if(!operador){feedback('Informe o atendente.',true);return;}
-    busy=true;renderCart();el('sale-confirm').textContent='Processando...';
-    try{
-      const sale=await request('/vendas',{method:'POST',body:JSON.stringify({itens:[...cart.values()].map(p=>({produto_id:p.id,quantidade:p.quantidade})),operador,forma_pagamento:el('sale-payment').value,observacao:el('sale-note').value})});
-      cart.clear();el('sale-note').value='';feedback(`Venda #${sale.numero} confirmada! Estoque atualizado no banco.`);
-      await load();
-      // Atualiza tambem os indicadores e lotes da tela principal.
-      document.getElementById('refresh')?.click();
-    }catch(e){feedback(e.message,true);}finally{busy=false;el('sale-confirm').textContent='✓ Confirmar venda e baixar estoque';renderCart();}
-  }
-  async function showDetail(id){
-    try{
-      const sale=await request('/vendas/'+id);
-      el('sale-detail').hidden=false;
-      el('sale-detail').innerHTML=`<div class="section-head"><h3>Venda #${sale.numero} — ${sale.status==='cancelada'?'cancelada':'concluída'}</h3><button type="button" class="tiny" id="close-sale-detail">Fechar</button></div><p class="hint">${dt(sale.criada_em)} · ${safe(sale.operador)} · ${safe(sale.forma_pagamento)}</p><div class="table-wrap"><table class="sales-history-table"><thead><tr><th>PRODUTO</th><th>QTD.</th><th>PREÇO</th><th>SUBTOTAL</th><th>LOTES</th></tr></thead><tbody>${sale.itens.map(i=>`<tr><td>${safe(i.nome_produto)}</td><td>${i.quantidade}</td><td>${brl(i.preco_unitario)}</td><td>${brl(i.subtotal)}</td><td>${i.lotes.map(l=>safe(l.codigo)+' ('+l.quantidade+')').join(', ')}</td></tr>`).join('')}</tbody></table></div><div class="sales-total">Total: <strong>${brl(sale.total)}</strong></div>`;
-      el('close-sale-detail').onclick=()=>{el('sale-detail').hidden=true;};
-      el('sale-detail').scrollIntoView({behavior:'smooth',block:'nearest'});
-    }catch(e){feedback(e.message,true);}
-  }
-  async function cancel(id){
-    if(busy||!confirm('Cancelar esta venda e devolver as quantidades aos lotes originais? O histórico será mantido.'))return;
-    busy=true;
-    try{await request('/vendas/'+id+'/cancelar',{method:'POST',body:'{}'});feedback('Venda cancelada. Estoque estornado.');await load();document.getElementById('refresh')?.click();el('sale-detail').hidden=true;}
-    catch(e){feedback(e.message,true);}finally{busy=false;renderCart();}
-  }
-  el('sale-add').addEventListener('click',add);
-  el('sale-confirm').addEventListener('click',checkout);
-  el('sale-status-filter').addEventListener('change',renderSales);
-  document.addEventListener('click',e=>{
-    const remove=e.target.closest('[data-remove-sale]');if(remove){cart.delete(remove.dataset.removeSale);renderCart();}
-    const detail=e.target.closest('[data-sale-detail]');if(detail)showDetail(detail.dataset.saleDetail);
-    const cancelBtn=e.target.closest('[data-sale-cancel]');if(cancelBtn)cancel(cancelBtn.dataset.saleCancel);
-  });
-  el('sidebar-new-sale').addEventListener('click',()=>{location.hash='vendas';el('vendas').scrollIntoView({behavior:'smooth'});});
-  el('refresh').addEventListener('click',load);
-  load();
-})();
+}
