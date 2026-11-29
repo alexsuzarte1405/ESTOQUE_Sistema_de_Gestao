@@ -1,5 +1,5 @@
--- Execute no SQL Editor do projeto Supabase, uma unica vez.
--- IDs UUID gerados pelo PostgreSQL, sem necessidade de extensão adicional.
+-- Rodar no SQL Editor do Supabase (uma vez só).
+-- Os ids são UUID gerados pelo próprio banco.
 CREATE TABLE IF NOT EXISTS categorias (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   nome VARCHAR(100) NOT NULL UNIQUE,
@@ -31,8 +31,7 @@ CREATE INDEX IF NOT EXISTS idx_produtos_categoria ON produtos(categoria_id);
 CREATE INDEX IF NOT EXISTS idx_movimentacoes_produto_data ON movimentacoes(produto_id, data DESC);
 
 
--- MIGRACAO 02: executar no SQL Editor do Supabase, inclusive para bancos ja existentes.
--- Registra lotes separados para permitir datas de validade diferentes do mesmo produto.
+-- Lotes: o mesmo produto pode ter lotes com validades diferentes
 CREATE TABLE IF NOT EXISTS lotes (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
  produto_id UUID NOT NULL REFERENCES produtos(id) ON DELETE RESTRICT,
@@ -45,11 +44,10 @@ CREATE TABLE IF NOT EXISTS lotes (
 );
 CREATE INDEX IF NOT EXISTS idx_lotes_validade ON lotes(validade);
 CREATE INDEX IF NOT EXISTS idx_lotes_produto ON lotes(produto_id);
--- Estoque ja cadastrado passa a ser um lote SEM VALIDADE INFORMADA.
--- Nenhum vencimento e inventado; complemente a data na interface se a conhecer.
+-- Produto que já tinha estoque ganha um lote SALDO-INICIAL sem validade
 INSERT INTO lotes (produto_id, codigo, quantidade)
 SELECT p.id, 'SALDO-INICIAL', p.quantidade FROM produtos p
 WHERE p.quantidade > 0 AND NOT EXISTS (SELECT 1 FROM lotes l WHERE l.produto_id = p.id)
 ON CONFLICT (produto_id, codigo) DO NOTHING;
--- Guarda o lote e a data nos registros de movimentacoes futuras.
+-- Guarda de quais lotes saiu cada movimentação
 ALTER TABLE movimentacoes ADD COLUMN IF NOT EXISTS detalhe_lotes JSONB NOT NULL DEFAULT '[]'::jsonb;

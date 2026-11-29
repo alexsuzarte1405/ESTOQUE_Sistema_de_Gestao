@@ -1,110 +1,228 @@
-@base=http://localhost:3000/api
+# Testes da API com a extensão REST Client do VS Code.
+# Com o servidor ligado, clicar em "Send Request" de cima para baixo.
+# As requisições com @name guardam a resposta e as seguintes usam o id que veio nela.
 
-### Conferir servidor
+@base = http://localhost:3000/api
+
+### 1. Servidor no ar (200)
 GET {{base}}/saude
 
-### Categorias (GET)
-GET {{base}}/categorias
-
-### Criar categoria (POST)
+### 2. Criar categoria (201)
+# @name categoria
 POST {{base}}/categorias
 Content-Type: application/json
 
-{"nome":"Bebidas","descricao":"Produtos líquidos"}
+{
+  "nome": "Bebidas {{$timestamp}}",
+  "descricao": "Água, suco e refrigerante"
+}
 
-### Categoria por id (GET) - substitua o UUID
-GET {{base}}/categorias/COLE-UUID-CATEGORIA
+### 3. Listar categorias (200)
+GET {{base}}/categorias
 
-### Editar categoria (PUT)
-PUT {{base}}/categorias/COLE-UUID-CATEGORIA
+### 4. Buscar a categoria pelo id (200)
+GET {{base}}/categorias/{{categoria.response.body.$.id}}
+
+### 5. Editar a categoria (200)
+PUT {{base}}/categorias/{{categoria.response.body.$.id}}
 Content-Type: application/json
 
-{"nome":"Bebidas geladas","descricao":"Bebidas e água"}
+{
+  "nome": "Bebidas geladas {{$timestamp}}",
+  "descricao": "Água, suco e refrigerante"
+}
 
-### Excluir categoria (DELETE)
-DELETE {{base}}/categorias/COLE-UUID-CATEGORIA
+### 6. Erro: categoria sem nome (400)
+POST {{base}}/categorias
+Content-Type: application/json
 
-### Listar produtos (GET)
+{
+  "nome": ""
+}
+
+### 7. Cadastrar produto com 10 unidades no lote inicial (201)
+# @name produto
+POST {{base}}/produtos
+Content-Type: application/json
+
+{
+  "nome": "Água mineral 500 ml",
+  "categoria_id": "{{categoria.response.body.$.id}}",
+  "preco": 2.50,
+  "quantidade": 10,
+  "estoque_minimo": 5,
+  "lote_codigo": "LOTE-A",
+  "validade": "2027-06-30"
+}
+
+### 8. Listar produtos (200)
 GET {{base}}/produtos
 
-### Filtrar baixo estoque por query string
+### 9. Filtro por query string: só estoque baixo (200)
 GET {{base}}/produtos?estoqueBaixo=true
 
-### Criar produto (POST)
+### 10. Filtro por categoria e busca pelo nome (200)
+GET {{base}}/produtos?categoria={{categoria.response.body.$.id}}&busca=mineral
+
+### 11. Buscar o produto pelo id (200)
+GET {{base}}/produtos/{{produto.response.body.$.id}}
+
+### 12. Editar o produto (200). A quantidade não muda por aqui
+PUT {{base}}/produtos/{{produto.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "nome": "Água mineral sem gás 500 ml",
+  "categoria_id": "{{categoria.response.body.$.id}}",
+  "preco": 2.80,
+  "estoque_minimo": 5
+}
+
+### 13. Erro: preço negativo (400)
 POST {{base}}/produtos
 Content-Type: application/json
 
-{"nome":"Água 500ml","categoria_id":"COLE-UUID-CATEGORIA","preco":2.50,"quantidade":10,"estoque_minimo":5}
+{
+  "nome": "Produto errado",
+  "categoria_id": "{{categoria.response.body.$.id}}",
+  "preco": -5
+}
 
-### Buscar produto por ID (GET)
-GET {{base}}/produtos/COLE-UUID-PRODUTO
-
-### Editar produto (PUT)
-PUT {{base}}/produtos/COLE-UUID-PRODUTO
-Content-Type: application/json
-
-{"nome":"Água mineral sem gás","categoria_id":"COLE-UUID-CATEGORIA","preco":2.80,"estoque_minimo":5}
-
-### Excluir produto (DELETE) - apenas sem movimentacoes
-DELETE {{base}}/produtos/COLE-UUID-PRODUTO
-
-### Movimentações (GET)
-GET {{base}}/movimentacoes?tipo=entrada
-
-### Entrada (POST)
+### 14. Entrada de 5 unidades em outro lote (201). Saldo: 10 + 5 = 15
 POST {{base}}/movimentacoes
 Content-Type: application/json
 
-{"produto_id":"COLE-UUID-PRODUTO","tipo":"entrada","quantidade":5,"observacao":"Reposição"}
+{
+  "produto_id": "{{produto.response.body.$.id}}",
+  "tipo": "entrada",
+  "quantidade": 5,
+  "lote_codigo": "LOTE-B",
+  "validade": "2027-12-31",
+  "observacao": "Compra do fornecedor"
+}
 
-### Saida (POST)
+### 15. Saída de 3 unidades (201). Sai do LOTE-A, que vence primeiro. Saldo: 15 - 3 = 12
 POST {{base}}/movimentacoes
 Content-Type: application/json
 
-{"produto_id":"COLE-UUID-PRODUTO","tipo":"saida","quantidade":999,"observacao":"Teste de erro 400"}
+{
+  "produto_id": "{{produto.response.body.$.id}}",
+  "tipo": "saida",
+  "quantidade": 3
+}
 
-### Histórico (GET)
-GET {{base}}/produtos/COLE-UUID-PRODUTO/movimentacoes
+### 16. Erro: saída maior que o saldo (400)
+POST {{base}}/movimentacoes
+Content-Type: application/json
 
-### Erro 400 (preco negativo)
+{
+  "produto_id": "{{produto.response.body.$.id}}",
+  "tipo": "saida",
+  "quantidade": 999
+}
+
+### 17. Erro: o mesmo lote com outra validade (409)
+POST {{base}}/movimentacoes
+Content-Type: application/json
+
+{
+  "produto_id": "{{produto.response.body.$.id}}",
+  "tipo": "entrada",
+  "quantidade": 1,
+  "lote_codigo": "LOTE-A",
+  "validade": "2028-01-01"
+}
+
+### 18. Histórico do produto (200)
+GET {{base}}/produtos/{{produto.response.body.$.id}}/movimentacoes
+
+### 19. Movimentações filtradas: só saídas (200)
+GET {{base}}/movimentacoes?tipo=saida
+
+### 20. Lotes do produto com a situação da validade (200)
+# @name lotes
+GET {{base}}/lotes?produto={{produto.response.body.$.id}}
+
+### 21. Editar a validade do primeiro lote da lista (200)
+PATCH {{base}}/lotes/{{lotes.response.body.$[0].id}}
+Content-Type: application/json
+
+{
+  "codigo": "LOTE-A",
+  "validade": "2027-07-31"
+}
+
+### 22. Venda de 3 unidades (201). Baixa no estoque e nos lotes. Saldo: 12 - 3 = 9
+# @name venda
+POST {{base}}/vendas
+Content-Type: application/json
+
+{
+  "itens": [
+    { "produto_id": "{{produto.response.body.$.id}}", "quantidade": 3 }
+  ],
+  "operador": "Caixa 1",
+  "forma_pagamento": "pix",
+  "observacao": "Venda no balcão"
+}
+
+### 23. Listar vendas (200)
+GET {{base}}/vendas
+
+### 24. Detalhes da venda, com os lotes usados (200)
+GET {{base}}/vendas/{{venda.response.body.$.id}}
+
+### 25. Erro: venda maior que o saldo (409)
+POST {{base}}/vendas
+Content-Type: application/json
+
+{
+  "itens": [
+    { "produto_id": "{{produto.response.body.$.id}}", "quantidade": 999 }
+  ],
+  "operador": "Caixa 1",
+  "forma_pagamento": "dinheiro"
+}
+
+### 26. Erro: venda sem itens (400)
+POST {{base}}/vendas
+Content-Type: application/json
+
+{
+  "itens": [],
+  "operador": "Caixa 1",
+  "forma_pagamento": "pix"
+}
+
+### 27. Cancelar a venda (200). As unidades voltam para os mesmos lotes
+POST {{base}}/vendas/{{venda.response.body.$.id}}/cancelar
+
+### 28. Erro: cancelar a mesma venda de novo (409)
+POST {{base}}/vendas/{{venda.response.body.$.id}}/cancelar
+
+### 29. Erro: excluir categoria que tem produto (409)
+DELETE {{base}}/categorias/{{categoria.response.body.$.id}}
+
+### 30. Erro: excluir produto que já teve movimentação (409)
+DELETE {{base}}/produtos/{{produto.response.body.$.id}}
+
+### 31. Produto novo, sem movimentação (201)
+# @name produtoTeste
 POST {{base}}/produtos
 Content-Type: application/json
 
-{"nome":"Produto errado","categoria_id":"COLE-UUID-CATEGORIA","preco":-5,"quantidade":1,"estoque_minimo":0}
+{
+  "nome": "Produto para excluir",
+  "categoria_id": "{{categoria.response.body.$.id}}",
+  "preco": 1,
+  "quantidade": 2
+}
 
+### 32. Excluir o produto sem movimentação (204)
+DELETE {{base}}/produtos/{{produtoTeste.response.body.$.id}}
 
-### Listar os lotes e o controle de validades
-GET http://localhost:3000/api/lotes
+### 33. Erro: produto que não existe (404)
+GET {{base}}/produtos/00000000-0000-0000-0000-000000000000
 
-### Alterar identificacao e validade de um lote (substitua UUID)
-PATCH http://localhost:3000/api/lotes/UUID
-Content-Type: application/json
-
-{"codigo":"L-001","validade":"2027-04-30"}
-
-### Listar vendas
-GET http://localhost:3000/api/vendas
-
-### Filtrar vendas concluidas
-GET http://localhost:3000/api/vendas?status=concluida
-
-### Finalizar venda; substitua UUID pelo ID de produto com saldo valido
-POST http://localhost:3000/api/vendas
-Content-Type: application/json
-
-{"itens":[{"produto_id":"COLE-UUID-DO-PRODUTO","quantidade":2}],"operador":"Atendente","forma_pagamento":"pix","observacao":"Venda teste"}
-
-### Consultar uma venda por ID
-GET http://localhost:3000/api/vendas/COLE-UUID-DA-VENDA
-
-### Cancelar venda e estornar lotes
-POST http://localhost:3000/api/vendas/COLE-UUID-DA-VENDA/cancelar
-Content-Type: application/json
-
-{}
-
-### Erro tratado: carrinho sem itens (400)
-POST http://localhost:3000/api/vendas
-Content-Type: application/json
-
-{"itens":[],"operador":"Atendente","forma_pagamento":"pix"}
+### 34. Erro: id em formato errado (400)
+GET {{base}}/produtos/123

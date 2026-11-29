@@ -1,41 +1,65 @@
-// Carrega as variaveis de ambiente guardadas no arquivo .env.
+// Lê o arquivo .env (URL do banco, porta e SSL)
 require('dotenv').config();
-// Importa o framework Express, responsavel pelo servidor HTTP.
+
+// Importa o Express e o path (para achar a pasta public)
 const express = require('express');
-// Importa utilitarios nativos para construir caminhos de arquivos.
 const path = require('path');
-// Instancia a aplicacao Express.
+
+// Cria o servidor
 const app = express();
-// Lê a porta de configuracao ou utiliza a porta 3000.
-const port = Number(process.env.PORT || 3000);
-// Converte os corpos JSON recebidos nas requisicoes HTTP para objetos JavaScript.
-app.use(express.json({ limit: '30kb' }));
-// Disponibiliza os arquivos da interface web pela pasta public.
+
+// Permite ler o JSON enviado no corpo das requisições (req.body)
+app.use(express.json());
+
+// Mostra o site que está na pasta public
 app.use(express.static(path.join(__dirname, 'public')));
-// Responde a verificacoes simples de disponibilidade do servidor.
-app.get('/api/saude', (_req, res) => res.status(200).json({ status: 'ok', bancoConfigurado: Boolean(process.env.DATABASE_URL) }));
-// Importa as rotas REST dos recursos categorias, produtos e movimentacoes.
-const rotas = require('./src/routes');
-// Aplica as rotas REST sob o prefixo /api.
-app.use('/api', rotas);
-// Habilita o modulo de vendas integrado ao estoque e ao banco de dados.
-app.use('/api', require('./src/sales'));
-// Retorna 404 quando uma rota de API nao existir.
-app.use('/api', (_req, res) => res.status(404).json({ erro: 'Rota nao encontrada.' }));
-// Trata erros de sintaxe JSON e excecoes inesperadas sem expor credenciais.
-app.use((erro, _req, res, _next) => {
-  // Identifica requisicoes com formato JSON invalido.
-  if (erro instanceof SyntaxError && erro.status === 400 && 'body' in erro) return res.status(400).json({ erro: 'JSON invalido no corpo da requisicao.' });
-  // Registra apenas a mensagem tecnica no terminal do servidor.
-  console.error('Erro no servidor:', erro.message);
-  // Trata conflitos com restricoes de unicidade do PostgreSQL.
-  if (erro.code === '23505') return res.status(409).json({ erro: 'Ja existe um registro com estes dados.' });
-  // Trata referencias impedidas por outras entidades relacionadas.
-  if (erro.code === '23503') return res.status(409).json({ erro: 'Registro possui vinculos e nao pode ser removido.' });
-  // Trata valores incompatíveis com formatos esperados pelo banco.
-  if (erro.code === '22P02') return res.status(400).json({ erro: 'Identificador ou valor invalido.' });
-  // Devolve erro generico para nao divulgar a configuracao interna.
-  return res.status(500).json({ erro: 'Erro interno. Verifique o servidor e a conexao com o banco.' });
+
+// Rota para conferir se o servidor está no ar
+app.get('/api/saude', (req, res) => {
+  res.status(200).json({ status: 'ok', bancoConfigurado: Boolean(process.env.DATABASE_URL) });
 });
-// Inicia o servidor e permite ao navegador acessar localhost:3000.
-app.listen(port, () => console.log(`Estoque disponivel em http://localhost:${port}`));
+
+// Rotas da API: categorias, produtos, lotes e movimentações (routes.js) e vendas (sales.js)
+app.use('/api', require('./src/routes'));
+app.use('/api', require('./src/sales'));
+
+// Rota da API que não existe: 404
+app.use('/api', (req, res) => {
+  res.status(404).json({ erro: 'Rota não encontrada.' });
+});
+
+// Tratamento de erros: transforma cada erro em uma resposta com o código certo
+app.use((erro, req, res, next) => {
+  console.error(erro.message);
+
+  // JSON mal escrito no corpo da requisição
+  if (erro.type === 'entity.parse.failed') {
+    return res.status(400).json({ erro: 'JSON inválido.' });
+  }
+  // Erros das próprias rotas, com o código já definido (ex.: saldo insuficiente)
+  if (erro.status) {
+    return res.status(erro.status).json({ erro: erro.message });
+  }
+  // Valor em formato errado (id que não é UUID, data inválida, texto grande demais...)
+  if (String(erro.code).startsWith('22')) {
+    return res.status(400).json({ erro: 'Algum valor está em formato inválido.' });
+  }
+  // Valor repetido (ex.: duas categorias com o mesmo nome)
+  if (erro.code === '23505') {
+    return res.status(409).json({ erro: 'Já existe um registro com esses dados.' });
+  }
+  // Registro ligado a outro (ex.: excluir categoria que tem produtos)
+  if (erro.code === '23503') {
+    if (req.method === 'DELETE') {
+      return res.status(409).json({ erro: 'Este registro tem vínculos e não pode ser excluído.' });
+    }
+    return res.status(409).json({ erro: 'A categoria ou o produto informado não existe.' });
+  }
+  // Qualquer outro erro (ex.: banco fora do ar)
+  res.status(500).json({ erro: 'Erro no servidor. Verifique a conexão com o banco.' });
+});
+
+// Liga o servidor na porta do .env ou na 3000
+const porta = process.env.PORT || 3000;
+app.listen(porta, () => console.log(`Servidor rodando em http://localhost:${porta}`))
+  .on('error', (erro) => console.log('Não foi possível ligar o servidor:', erro.message));

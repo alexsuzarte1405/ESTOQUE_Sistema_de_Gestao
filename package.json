@@ -1,13 +1,11 @@
 {
   "name": "estoque-gestao-oat2",
   "version": "1.0.0",
-  "private": true,
-  "description": "Estoque - OAT2 Parte B - API REST com Node.js, Express e PostgreSQL em nuvem",
-  "type": "commonjs",
+  "description": "API de controle de estoque - OAT2 Parte B",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check src/db.js && node --check src/routes.js && node --check public/app.js && node --check src/sales.js && node --check public/sales.js"
+    "dev": "node --watch server.js"
   },
   "engines": {
     "node": ">=18"
