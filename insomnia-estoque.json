@@ -1,0 +1,398 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-11-29T17:40:00.000Z",
+  "__export_source": "insomnia.desktop.app:v8.6.1",
+  "resources": [
+    {
+      "_id": "wrk_estoque",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "ESTOQUE - testes da API",
+      "description": "Testes da API do ESTOQUE (OAT2). O sistema precisa estar ligado.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_estoque",
+      "_type": "environment",
+      "parentId": "wrk_estoque",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:3000/api"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url"
+        ]
+      },
+      "isPrivate": false,
+      "metaSortKey": 1
+    },
+    {
+      "_id": "fld_1",
+      "_type": "request_group",
+      "parentId": "wrk_estoque",
+      "name": "1. Consultas",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": 0
+    },
+    {
+      "_id": "fld_2",
+      "_type": "request_group",
+      "parentId": "wrk_estoque",
+      "name": "2. Criar, editar e excluir",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": 1
+    },
+    {
+      "_id": "fld_3",
+      "_type": "request_group",
+      "parentId": "wrk_estoque",
+      "name": "3. Erros tratados",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_01",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "01 Servidor no ar (200)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/saude",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 0,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_02",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "02 Listar categorias (200)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/categorias",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_03",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "03 Listar produtos (200)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 2,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_04",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "04 Só estoque baixo - query string (200)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos?estoqueBaixo=true",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_05",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "05 Buscar produto pelo id - parâmetro de rota (200)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos/{% response 'body', 'req_03', 'b64::JFswXS5pZA==::46b', 'no-history', 60 %}",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_06",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "06 Lotes e validades (200)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/lotes",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_07",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "07 Vendas (200)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/vendas",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 6,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_08",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "08 Criar categoria (201)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/categorias",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 7,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Teste Insomnia\",\n  \"descricao\": \"Criada no Insomnia\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_09",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "09 Editar categoria (200)",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/categorias/{% response 'body', 'req_08', 'b64::JC5pZA==::46b', 'no-history', 60 %}",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 8,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Teste Insomnia editada\",\n  \"descricao\": \"Editada no Insomnia\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_10",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "10 Excluir categoria (204)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/categorias/{% response 'body', 'req_08', 'b64::JC5pZA==::46b', 'no-history', 60 %}",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 9,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_11",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "11 Categoria sem nome (400)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/categorias",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_12",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "12 Categoria com nome repetido (409)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/categorias",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 11,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"{% response 'body', 'req_02', 'b64::JFswXS5ub21l::46b', 'no-history', 60 %}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_13",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "13 Saída maior que o saldo (400)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/movimentacoes",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 12,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"produto_id\": \"{% response 'body', 'req_03', 'b64::JFswXS5pZA==::46b', 'no-history', 60 %}\",\n  \"tipo\": \"saida\",\n  \"quantidade\": 999\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_14",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "14 Produto que não existe (404)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos/00000000-0000-0000-0000-000000000000",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 13,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_15",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "15 Id em formato errado (400)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos/123",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 14,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {},
+      "headers": []
+    },
+    {
+      "_id": "req_16",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "16 Venda maior que o saldo (409)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/vendas",
+      "description": "",
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 15,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingEncodeUrl": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"itens\": [\n    {\n      \"produto_id\": \"{% response 'body', 'req_03', 'b64::JFswXS5pZA==::46b', 'no-history', 60 %}\",\n      \"quantidade\": 999\n    }\n  ],\n  \"operador\": \"Caixa 1\",\n  \"forma_pagamento\": \"pix\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    }
+  ]
+}
