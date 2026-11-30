@@ -1,0 +1,571 @@
+/* Mobile first: estas regras valem para o celular.
+   O @media no final ajusta para telas maiores (menu do lado e duas colunas). */
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: #f2f5f7;
+  color: #1f2933;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 15px;
+}
+
+/* Menu lateral (no celular ele fica no topo) */
+.lateral {
+  background: #13283c;
+  color: #fff;
+  padding: 16px;
+}
+
+.marca strong {
+  display: block;
+  font-size: 24px;
+}
+
+.marca span {
+  display: block;
+  color: #b8c7d3;
+  font-size: 13px;
+}
+
+#status {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+#status.ok {
+  color: #6fd3a0;
+}
+
+#status.erro {
+  color: #ff9b8f;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 14px 0;
+}
+
+nav a {
+  color: #dce6ee;
+  text-decoration: none;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+
+nav a:hover {
+  background: #1f3b52;
+  color: #fff;
+}
+
+.rapido {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.rapido span {
+  grid-column: 1 / 3;
+  color: #8fa6b8;
+  font-size: 13px;
+}
+
+.rapido button,
+.rapido .botao {
+  font-size: 13px;
+  text-align: left;
+  color: #fff;
+  background: #1f3b52;
+  border: 1px solid #2c4f6b;
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-decoration: none;
+}
+
+.rapido button:hover,
+.rapido .botao:hover {
+  background: #1a8c7a;
+}
+
+/* Conteúdo */
+main {
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+section {
+  min-width: 0; /* deixa a tabela rolar em vez de alargar a página */
+  background: #fff;
+  border: 1px solid #dde3e8;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: #13283c;
+}
+
+h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #13283c;
+}
+
+p {
+  margin: 8px 0;
+}
+
+/* Frase de ajuda embaixo do título da seção */
+.dica {
+  color: #5f6b76;
+  font-size: 14px;
+}
+
+.titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.titulo h2,
+.titulo h3 {
+  margin: 0;
+}
+
+.colunas {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.caixa {
+  min-width: 0;
+  border: 1px solid #e6ebef;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+/* Números do painel, cada um com a cor do assunto na borda */
+.indicadores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.indicadores div {
+  border: 1px solid #e6ebef;
+  border-left: 5px solid #2f6fa3;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.indicadores span {
+  display: block;
+  color: #5f6b76;
+  font-size: 13px;
+}
+
+.indicadores strong {
+  font-size: 22px;
+}
+
+.indicadores .vermelho {
+  border-left-color: #c0392b;
+}
+
+.indicadores .laranja {
+  border-left-color: #d9822b;
+}
+
+.indicadores .verde {
+  border-left-color: #2e8b57;
+}
+
+/* Gráfico de rosca: o fundo colorido vem do app.js e o círculo branco do meio fica por cima */
+.grafico-rosca {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rosca {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #dde3e8;
+}
+
+.rosca::after {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.rosca span {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.grafico-rosca li {
+  padding: 4px 0;
+  border: 0;
+}
+
+.grafico-rosca i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+i.verde {
+  background: #2e8b57;
+}
+
+i.vermelho {
+  background: #c0392b;
+}
+
+/* Barras da validade dos lotes */
+.linha-barra {
+  display: grid;
+  grid-template-columns: 120px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.linha-barra strong {
+  text-align: right;
+}
+
+.barra {
+  height: 14px;
+  background: #eef2f5;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.barra div {
+  height: 100%;
+}
+
+.barra .vencido {
+  background: #c0392b;
+}
+
+.barra .proximo {
+  background: #d9822b;
+}
+
+.barra .em_dia {
+  background: #2e8b57;
+}
+
+.barra .sem_data {
+  background: #9aa5b1;
+}
+
+/* Campos e botões */
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.filtros label {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #bcc6cf;
+  border-radius: 8px;
+  background: #fff;
+}
+
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  border: 1px solid #c9d2da;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #eef2f5;
+}
+
+/* Botões de ação principal em verde */
+button.principal {
+  background: #1a8c7a;
+  border-color: #1a8c7a;
+  color: #fff;
+}
+
+button.principal:hover {
+  background: #157364;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.filtros input:not([type="checkbox"]),
+.filtros select {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+#venda-quantidade {
+  flex: 0 0 70px;
+}
+
+fieldset {
+  border: 1px solid #e6ebef;
+  border-radius: 8px;
+  margin: 0 0 12px;
+  padding: 12px 12px 0;
+}
+
+/* No celular a tabela rola para o lado */
+.tabela {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #edf1f4;
+  white-space: nowrap;
+}
+
+th {
+  color: #5f6b76;
+  font-weight: 600;
+  background: #f7f9fa;
+}
+
+/* Produto abaixo do estoque mínimo fica com a linha vermelha */
+tr.baixo td {
+  background: #fdecea;
+}
+
+.acoes button {
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* Etiquetas coloridas da situação: verde bom, laranja atenção, vermelho problema */
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tag.em_dia,
+.tag.concluida {
+  background: #e3f4ea;
+  color: #1e7b45;
+}
+
+.tag.proximo {
+  background: #fff1db;
+  color: #9a5b00;
+}
+
+.tag.vencido,
+.tag.baixo,
+.tag.cancelada {
+  background: #fde7e5;
+  color: #b3261e;
+}
+
+.tag.sem_data,
+.tag.esgotado {
+  background: #eceff1;
+  color: #555;
+}
+
+/* Listas */
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 8px 0;
+  border-bottom: 1px solid #edf1f4;
+}
+
+/* Movimentações: borda verde na entrada e vermelha na saída */
+#lista-movimentacoes li,
+#lista-historico li {
+  padding-left: 10px;
+  border-left: 4px solid #9aa5b1;
+}
+
+li.entrada {
+  border-left-color: #2e8b57 !important;
+}
+
+li.saida {
+  border-left-color: #c0392b !important;
+}
+
+li.entrada strong {
+  color: #1e7b45;
+}
+
+li.saida strong {
+  color: #b3261e;
+}
+
+#lista-categorias li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.total {
+  text-align: right;
+}
+
+/* Janelas de cadastro */
+dialog {
+  width: 92%;
+  max-width: 420px;
+  border: 1px solid #dde3e8;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+#janela-venda,
+#janela-historico {
+  max-width: 620px;
+}
+
+dialog::backdrop {
+  background: rgba(19, 40, 60, 0.45);
+}
+
+.botoes {
+  display: flex;
+  gap: 8px;
+}
+
+/* Mensagem que aparece no canto depois de salvar */
+#aviso {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #13283c;
+  color: #fff;
+}
+
+/* Telas a partir de 900px: menu fixo do lado e conteúdo em duas colunas */
+@media (min-width: 900px) {
+  body {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+  }
+
+  .lateral {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+
+  nav {
+    flex-direction: column;
+  }
+
+  .rapido {
+    grid-template-columns: 1fr;
+  }
+
+  .rapido span {
+    grid-column: auto;
+  }
+
+  main {
+    grid-template-columns: 1fr 1fr;
+    padding: 24px;
+  }
+
+  /* Painel, produtos, validades e vendas ocupam a largura toda */
+  #painel,
+  #produtos,
+  #validades,
+  #vendas {
+    grid-column: 1 / 3;
+  }
+
+  .indicadores {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .colunas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #aviso {
+    left: auto;
+    max-width: 360px;
+  }
+}
