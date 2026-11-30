@@ -115,8 +115,24 @@ function mostrarPainel() {
   document.getElementById('i-proximos').textContent = proximos.length;
   document.getElementById('i-valor').textContent = dinheiro(valorEstoque);
 
+  // Gráfico de rosca: a parte verde são os produtos em dia e a vermelha os com estoque baixo
   const emDia = produtos.length - baixos.length;
-  document.getElementById('resumo-estoque').textContent = `${emDia} produto(s) em dia e ${baixos.length} com estoque baixo.`;
+  const porcentagem = produtos.length ? (emDia / produtos.length) * 100 : 0;
+  document.getElementById('rosca').style.background = produtos.length
+    ? `conic-gradient(#2e8b57 0 ${porcentagem}%, #c0392b ${porcentagem}% 100%)`
+    : '#dde3e8';
+  document.getElementById('rosca-total').textContent = produtos.length;
+  document.getElementById('leg-em-dia').textContent = emDia;
+  document.getElementById('leg-baixo').textContent = baixos.length;
+
+  // Barras: quantos lotes com saldo estão em cada situação de validade
+  const comSaldo = lotes.filter((l) => l.quantidade > 0);
+  const situacoes = [['vencido', 'Vencidos'], ['proximo', 'Vencem em breve'], ['em_dia', 'Em dia'], ['sem_data', 'Sem data']];
+  document.getElementById('barras-lotes').innerHTML = situacoes.map(([situacao, nome]) => {
+    const total = comSaldo.filter((l) => l.situacao === situacao).length;
+    const largura = comSaldo.length ? (total / comSaldo.length) * 100 : 0;
+    return `<div class="linha-barra"><span>${nome}</span><div class="barra"><div class="${situacao}" style="width: ${largura}%"></div></div><strong>${total}</strong></div>`;
+  }).join('');
 
   document.getElementById('lista-reposicao').innerHTML = baixos.length
     ? baixos.slice(0, 5).map((p) => `<li><strong>${seguro(p.nome)}</strong>: saldo ${p.quantidade}, mínimo ${p.estoque_minimo}</li>`).join('')
@@ -127,8 +143,8 @@ function mostrarPainel() {
   document.getElementById('lista-vencimentos').innerHTML = alertas.length
     ? alertas.map((l) => {
         const quando = l.situacao === 'vencido'
-          ? `<span class="vencido">venceu em ${dataCurta(l.validade)}</span>`
-          : `<span class="proximo">vence em ${l.dias_restantes} dia(s)</span>`;
+          ? `<span class="tag vencido">venceu em ${dataCurta(l.validade)}</span>`
+          : `<span class="tag proximo">vence em ${l.dias_restantes} dia(s)</span>`;
         return `<li><strong>${seguro(l.produto_nome)}</strong> (lote ${seguro(l.codigo)}): ${quando}, saldo ${l.quantidade}</li>`;
       }).join('')
     : '<li>Nenhum lote vencido ou perto de vencer.</li>';
@@ -154,7 +170,7 @@ function mostrarProdutos() {
         <td>${dinheiro(p.preco)}</td>
         <td>${p.quantidade}</td>
         <td>${p.estoque_minimo}</td>
-        <td>${p.estoque_baixo ? '<span class="baixo">Estoque baixo</span>' : '<span class="em_dia">Em dia</span>'}</td>
+        <td>${p.estoque_baixo ? '<span class="tag baixo">Estoque baixo</span>' : '<span class="tag em_dia">Em dia</span>'}</td>
         <td class="acoes">
           <button type="button" onclick="verHistorico('${p.id}')">Histórico</button>
           <button type="button" onclick="abrirProduto('${p.id}')">Editar</button>
@@ -188,7 +204,7 @@ function mostrarLotes() {
         <td>${seguro(l.codigo)}</td>
         <td>${dataCurta(l.validade)}</td>
         <td>${l.quantidade}</td>
-        <td><span class="${l.situacao}">${textoSituacao(l)}</span></td>
+        <td><span class="tag ${l.situacao}">${textoSituacao(l)}</span></td>
         <td class="acoes"><button type="button" onclick="abrirLote('${l.id}')">Editar validade</button></td>
       </tr>`).join('')
     : '<tr><td colspan="6">Nenhum lote encontrado.</td></tr>';

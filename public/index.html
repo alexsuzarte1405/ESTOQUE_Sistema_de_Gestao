@@ -8,40 +8,68 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Estoque</h1>
-      <p>Plataforma de gestão (<span id="status">conectando...</span>)</p>
+  <!-- Menu lateral: atalhos para as seções e para as ações mais usadas -->
+  <aside class="lateral">
+    <div class="marca">
+      <strong>Estoque</strong>
+      <span>Plataforma de gestão</span>
+      <span id="status">conectando...</span>
     </div>
-    <button type="button" onclick="carregarTudo()">Atualizar</button>
-  </header>
+    <nav>
+      <a href="#painel">Painel</a>
+      <a href="#produtos">Produtos</a>
+      <a href="#validades">Validades</a>
+      <a href="#vendas">Vendas</a>
+      <a href="#movimentacoes">Movimentações</a>
+      <a href="#categorias">Categorias</a>
+    </nav>
+    <div class="rapido">
+      <span>Acesso rápido</span>
+      <button type="button" onclick="abrirProduto()">+ Novo produto</button>
+      <a class="botao" href="#vendas">+ Nova venda</a>
+      <button type="button" onclick="abrirMovimentacao()">Entrada ou saída</button>
+      <button type="button" onclick="abrirCategoria()">+ Nova categoria</button>
+      <button type="button" onclick="exportarCSV()">Exportar produtos (CSV)</button>
+      <button type="button" onclick="carregarTudo()">Atualizar dados</button>
+    </div>
+  </aside>
 
   <main>
-    <!-- Painel com os indicadores -->
+    <!-- Painel com os indicadores e os gráficos -->
     <section id="painel">
-      <div class="titulo">
-        <h2>Painel</h2>
-        <button type="button" onclick="exportarCSV()">Exportar produtos (CSV)</button>
-      </div>
+      <h2>Painel</h2>
       <div class="indicadores">
-        <div><span>Produtos cadastrados</span><strong id="i-produtos">-</strong></div>
-        <div><span>Precisam de reposição</span><strong id="i-reposicao">-</strong></div>
-        <div><span>Movimentações</span><strong id="i-movimentacoes">-</strong></div>
-        <div><span>Lotes vencidos</span><strong id="i-vencidos">-</strong></div>
-        <div><span>Vencem em até 30 dias</span><strong id="i-proximos">-</strong></div>
-        <div><span>Vendas concluídas</span><strong id="i-vendas">-</strong></div>
-        <div><span>Valor em estoque</span><strong id="i-valor">-</strong></div>
+        <div class="azul"><span>Produtos cadastrados</span><strong id="i-produtos">-</strong></div>
+        <div class="vermelho"><span>Precisam de reposição</span><strong id="i-reposicao">-</strong></div>
+        <div class="azul"><span>Movimentações</span><strong id="i-movimentacoes">-</strong></div>
+        <div class="vermelho"><span>Lotes vencidos</span><strong id="i-vencidos">-</strong></div>
+        <div class="laranja"><span>Vencem em até 30 dias</span><strong id="i-proximos">-</strong></div>
+        <div class="verde"><span>Vendas concluídas</span><strong id="i-vendas">-</strong></div>
+        <div class="verde"><span>Valor em estoque</span><strong id="i-valor">-</strong></div>
       </div>
       <div class="colunas">
-        <div>
+        <div class="caixa">
+          <h3>Situação dos produtos</h3>
+          <div class="grafico-rosca">
+            <!-- A cor da rosca é montada no app.js com a porcentagem de cada situação -->
+            <div class="rosca" id="rosca"><span id="rosca-total">0</span></div>
+            <ul>
+              <li><i class="verde"></i> Em dia: <strong id="leg-em-dia">0</strong></li>
+              <li><i class="vermelho"></i> Estoque baixo: <strong id="leg-baixo">0</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="caixa">
+          <h3>Validade dos lotes com saldo</h3>
+          <div id="barras-lotes"></div>
+        </div>
+        <div class="caixa">
           <h3>Reposição</h3>
-          <p id="resumo-estoque"></p>
           <ul id="lista-reposicao"></ul>
           <button type="button" onclick="verSoEstoqueBaixo()">Ver produtos com estoque baixo</button>
         </div>
-        <div>
+        <div class="caixa">
           <h3>Vencimentos</h3>
-          <p>Lotes vencidos ou que vencem em até 30 dias.</p>
           <ul id="lista-vencimentos"></ul>
           <a href="#validades">Ver validades</a>
         </div>
@@ -59,6 +87,7 @@
         <select id="filtro-categoria" onchange="mostrarProdutos()"></select>
         <label><input type="checkbox" id="filtro-baixo" onchange="mostrarProdutos()"> Só estoque baixo</label>
       </div>
+      <p class="dica">Linha vermelha: produto com quantidade igual ou menor que o estoque mínimo.</p>
       <div class="tabela">
         <table>
           <thead>
@@ -75,7 +104,7 @@
         <h2>Validades</h2>
         <button type="button" onclick="abrirMovimentacao()">Entrada de lote</button>
       </div>
-      <p>A saída tira primeiro do lote que vence antes. Lotes vencidos não saem nem são vendidos.</p>
+      <p class="dica">A saída tira primeiro do lote que vence antes. Lotes vencidos não saem nem são vendidos.</p>
       <div class="filtros">
         <input id="busca-lote" placeholder="Buscar produto ou lote" oninput="mostrarLotes()">
         <select id="filtro-situacao" onchange="mostrarLotes()">
@@ -100,6 +129,7 @@
     <!-- Vendas -->
     <section id="vendas">
       <h2>Vendas</h2>
+      <p class="dica">Escolha o produto, adicione ao carrinho e confirme. O estoque baixa sozinho.</p>
       <div class="colunas">
         <div>
           <h3>Carrinho</h3>
@@ -131,7 +161,7 @@
           </label>
           <label>Observação (opcional) <input id="venda-observacao" maxlength="240"></label>
           <button type="button" class="principal" id="botao-venda" onclick="confirmarVenda()">Confirmar venda</button>
-          <p>A baixa usa primeiro os lotes que vencem antes.</p>
+          <p class="dica">A baixa usa primeiro os lotes que vencem antes.</p>
         </div>
       </div>
 
@@ -159,6 +189,7 @@
         <h2>Movimentações</h2>
         <button type="button" class="principal" onclick="abrirMovimentacao()">Registrar</button>
       </div>
+      <p class="dica">Entrada soma e saída diminui a quantidade do produto.</p>
       <div class="filtros">
         <select id="filtro-movimentacao" onchange="mostrarMovimentacoes()">
           <option value="">Entradas e saídas</option>
