@@ -33,7 +33,7 @@ function mostrarVendas() {
         <td>${nomesPagamento[v.forma_pagamento]}</td>
         <td>${v.unidades}</td>
         <td>${dinheiro(v.total)}</td>
-        <td><span class="${v.status}">${v.status === 'concluida' ? 'Concluída' : 'Cancelada'}</span></td>
+        <td><span class="tag ${v.status}">${v.status === 'concluida' ? 'Concluída' : 'Cancelada'}</span></td>
         <td class="acoes">
           <button type="button" onclick="verDetalhes('${v.id}')">Detalhes</button>
           ${v.status === 'concluida' ? `<button type="button" onclick="cancelarVenda('${v.id}')">Cancelar</button>` : ''}
