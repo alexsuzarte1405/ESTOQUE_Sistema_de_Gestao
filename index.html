@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Ajusta a página à largura da tela do celular -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estoque - Plataforma de gestão</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Menu lateral: atalhos para as seções e para as ações mais usadas -->
+  <aside class="lateral">
+    <div class="marca">
+      <strong>Estoque</strong>
+      <span>Plataforma de gestão</span>
+      <span id="status">conectando...</span>
+    </div>
+    <nav>
+      <a href="#painel">Painel</a>
+      <a href="#produtos">Produtos</a>
+      <a href="#validades">Validades</a>
+      <a href="#vendas">Vendas</a>
+      <a href="#movimentacoes">Movimentações</a>
+      <a href="#categorias">Categorias</a>
+    </nav>
+    <div class="rapido">
+      <span>Acesso rápido</span>
+      <button type="button" onclick="abrirProduto()">+ Novo produto</button>
+      <a class="botao" href="#vendas">+ Nova venda</a>
+      <button type="button" onclick="abrirMovimentacao()">Entrada ou saída</button>
+      <button type="button" onclick="abrirCategoria()">+ Nova categoria</button>
+      <button type="button" onclick="exportarCSV()">Exportar produtos (CSV)</button>
+      <button type="button" onclick="carregarTudo()">Atualizar dados</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Painel com os indicadores e os gráficos -->
+    <section id="painel">
+      <h2>Painel</h2>
+      <div class="indicadores">
+        <div class="azul"><span>Produtos cadastrados</span><strong id="i-produtos">-</strong></div>
+        <div class="vermelho"><span>Precisam de reposição</span><strong id="i-reposicao">-</strong></div>
+        <div class="azul"><span>Movimentações</span><strong id="i-movimentacoes">-</strong></div>
+        <div class="vermelho"><span>Lotes vencidos</span><strong id="i-vencidos">-</strong></div>
+        <div class="laranja"><span>Vencem em até 30 dias</span><strong id="i-proximos">-</strong></div>
+        <div class="verde"><span>Vendas concluídas</span><strong id="i-vendas">-</strong></div>
+        <div class="verde"><span>Valor em estoque</span><strong id="i-valor">-</strong></div>
+      </div>
+      <div class="colunas">
+        <div class="caixa">
+          <h3>Situação dos produtos</h3>
+          <div class="grafico-rosca">
+            <!-- A cor da rosca é montada no app.js com a porcentagem de cada situação -->
+            <div class="rosca" id="rosca"><span id="rosca-total">0</span></div>
+            <ul>
+              <li><i class="verde"></i> Em dia: <strong id="leg-em-dia">0</strong></li>
+              <li><i class="vermelho"></i> Estoque baixo: <strong id="leg-baixo">0</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="caixa">
+          <h3>Validade dos lotes com saldo</h3>
+          <div id="barras-lotes"></div>
+        </div>
+        <div class="caixa">
+          <h3>Reposição</h3>
+          <ul id="lista-reposicao"></ul>
+          <button type="button" onclick="verSoEstoqueBaixo()">Ver produtos com estoque baixo</button>
+        </div>
+        <div class="caixa">
+          <h3>Vencimentos</h3>
+          <ul id="lista-vencimentos"></ul>
+          <a href="#validades">Ver validades</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Produtos -->
+    <section id="produtos">
+      <div class="titulo">
+        <h2>Produtos</h2>
+        <button type="button" class="principal" onclick="abrirProduto()">Novo produto</button>
+      </div>
+      <div class="filtros">
+        <input id="busca-produto" placeholder="Buscar pelo nome" oninput="mostrarProdutos()">
+        <select id="filtro-categoria" onchange="mostrarProdutos()"></select>
+        <label><input type="checkbox" id="filtro-baixo" onchange="mostrarProdutos()"> Só estoque baixo</label>
+      </div>
+      <p class="dica">Linha vermelha: produto com quantidade igual ou menor que o estoque mínimo.</p>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Quantidade</th><th>Mínimo</th><th>Situação</th><th></th></tr>
+          </thead>
+          <tbody id="lista-produtos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Validades (lotes) -->
+    <section id="validades">
+      <div class="titulo">
+        <h2>Validades</h2>
+        <button type="button" onclick="abrirMovimentacao()">Entrada de lote</button>
+      </div>
+      <p class="dica">A saída tira primeiro do lote que vence antes. Lotes vencidos não saem nem são vendidos.</p>
+      <div class="filtros">
+        <input id="busca-lote" placeholder="Buscar produto ou lote" oninput="mostrarLotes()">
+        <select id="filtro-situacao" onchange="mostrarLotes()">
+          <option value="">Todas as situações</option>
+          <option value="vencido">Vencido</option>
+          <option value="proximo">Vence em breve (30 dias)</option>
+          <option value="em_dia">Em dia</option>
+          <option value="sem_data">Sem data</option>
+        </select>
+        <label><input type="checkbox" id="filtro-com-saldo" checked onchange="mostrarLotes()"> Só com saldo</label>
+      </div>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr><th>Produto</th><th>Lote</th><th>Validade</th><th>Quantidade</th><th>Situação</th><th></th></tr>
+          </thead>
+          <tbody id="lista-lotes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Vendas -->
+    <section id="vendas">
+      <h2>Vendas</h2>
+      <p class="dica">Escolha o produto, adicione ao carrinho e confirme. O estoque baixa sozinho.</p>
+      <div class="colunas">
+        <div>
+          <h3>Carrinho</h3>
+          <div class="filtros">
+            <select id="venda-produto"></select>
+            <input id="venda-quantidade" type="number" min="1" value="1" aria-label="Quantidade">
+            <button type="button" onclick="adicionarAoCarrinho()">Adicionar</button>
+          </div>
+          <div class="tabela">
+            <table>
+              <thead>
+                <tr><th>Produto</th><th>Qtd.</th><th>Preço</th><th>Subtotal</th><th></th></tr>
+              </thead>
+              <tbody id="carrinho"></tbody>
+            </table>
+          </div>
+          <p class="total">Total: <strong id="venda-total">R$ 0,00</strong></p>
+        </div>
+        <div>
+          <h3>Finalizar venda</h3>
+          <label>Atendente <input id="venda-operador" value="Atendente" maxlength="120"></label>
+          <label>Pagamento
+            <select id="venda-pagamento">
+              <option value="pix">Pix</option>
+              <option value="dinheiro">Dinheiro</option>
+              <option value="cartao">Cartão</option>
+              <option value="outros">Outro</option>
+            </select>
+          </label>
+          <label>Observação (opcional) <input id="venda-observacao" maxlength="240"></label>
+          <button type="button" class="principal" id="botao-venda" onclick="confirmarVenda()">Confirmar venda</button>
+          <p class="dica">A baixa usa primeiro os lotes que vencem antes.</p>
+        </div>
+      </div>
+
+      <div class="titulo">
+        <h3>Histórico de vendas</h3>
+        <select id="filtro-venda" onchange="mostrarVendas()">
+          <option value="">Todas</option>
+          <option value="concluida">Concluídas</option>
+          <option value="cancelada">Canceladas</option>
+        </select>
+      </div>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr><th>Venda</th><th>Data</th><th>Atendente</th><th>Pagamento</th><th>Unidades</th><th>Total</th><th>Situação</th><th></th></tr>
+          </thead>
+          <tbody id="lista-vendas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Movimentações -->
+    <section id="movimentacoes">
+      <div class="titulo">
+        <h2>Movimentações</h2>
+        <button type="button" class="principal" onclick="abrirMovimentacao()">Registrar</button>
+      </div>
+      <p class="dica">Entrada soma e saída diminui a quantidade do produto.</p>
+      <div class="filtros">
+        <select id="filtro-movimentacao" onchange="mostrarMovimentacoes()">
+          <option value="">Entradas e saídas</option>
+          <option value="entrada">Só entradas</option>
+          <option value="saida">Só saídas</option>
+        </select>
+      </div>
+      <ul id="lista-movimentacoes"></ul>
+    </section>
+
+    <!-- Categorias -->
+    <section id="categorias">
+      <div class="titulo">
+        <h2>Categorias</h2>
+        <button type="button" class="principal" onclick="abrirCategoria()">Nova categoria</button>
+      </div>
+      <ul id="lista-categorias"></ul>
+    </section>
+  </main>
+
+  <!-- Mensagem que aparece no canto da tela quando uma operação dá certo -->
+  <p id="aviso" hidden></p>
+
+  <!-- Janelas de cadastro e edição -->
+  <dialog id="janela-categoria">
+    <form onsubmit="salvarCategoria(event)">
+      <h3 id="titulo-categoria">Nova categoria</h3>
+      <label>Nome <input name="nome" maxlength="100" required></label>
+      <label>Descrição (opcional) <input name="descricao"></label>
+      <div class="botoes">
+        <button type="submit" class="principal">Salvar</button>
+        <button type="button" onclick="this.closest('dialog').close()">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="janela-produto">
+    <form onsubmit="salvarProduto(event)">
+      <h3 id="titulo-produto">Novo produto</h3>
+      <label>Nome <input name="nome" maxlength="160" required></label>
+      <label>Categoria <select name="categoria_id" id="produto-categoria" required></select></label>
+      <label>Preço (R$) <input name="preco" type="number" min="0" step="0.01" required></label>
+      <label>Estoque mínimo <input name="estoque_minimo" type="number" min="0" value="0" required></label>
+      <!-- Só no cadastro: a quantidade inicial vira o primeiro lote do produto -->
+      <fieldset id="campos-estoque-inicial">
+        <label>Quantidade inicial <input name="quantidade" type="number" min="0" value="0"></label>
+        <label>Código do lote <input name="lote_codigo" value="SALDO-INICIAL" maxlength="80"></label>
+        <label>Validade (opcional) <input name="validade" type="date"></label>
+      </fieldset>
+      <p id="aviso-edicao">Para mudar a quantidade, registre uma entrada ou saída em Movimentações.</p>
+      <div class="botoes">
+        <button type="submit" class="principal">Salvar</button>
+        <button type="button" onclick="this.closest('dialog').close()">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="janela-movimentacao">
+    <form onsubmit="salvarMovimentacao(event)">
+      <h3>Registrar movimentação</h3>
+      <label>Produto <select name="produto_id" id="movimentacao-produto" required></select></label>
+      <label>Tipo
+        <select name="tipo" id="movimentacao-tipo" onchange="trocarTipo()">
+          <option value="entrada">Entrada</option>
+          <option value="saida">Saída</option>
+        </select>
+      </label>
+      <label>Quantidade <input name="quantidade" type="number" min="1" value="1" required></label>
+      <!-- Só na entrada: em qual lote as unidades vão entrar -->
+      <fieldset id="campos-lote">
+        <label>Código do lote <input name="lote_codigo" value="LOTE-001" maxlength="80" required></label>
+        <label>Validade (opcional) <input name="validade" type="date"></label>
+      </fieldset>
+      <label>Observação (opcional) <input name="observacao" maxlength="240"></label>
+      <div class="botoes">
+        <button type="submit" class="principal">Confirmar</button>
+        <button type="button" onclick="this.closest('dialog').close()">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="janela-lote">
+    <form onsubmit="salvarLote(event)">
+      <h3>Editar lote</h3>
+      <p id="lote-info"></p>
+      <label>Código do lote <input name="codigo" maxlength="80" required></label>
+      <label>Validade (vazio = sem data) <input name="validade" type="date"></label>
+      <div class="botoes">
+        <button type="submit" class="principal">Salvar</button>
+        <button type="button" onclick="this.closest('dialog').close()">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="janela-historico">
+    <h3 id="titulo-historico">Histórico</h3>
+    <ul id="lista-historico"></ul>
+    <div class="botoes">
+      <button type="button" onclick="this.closest('dialog').close()">Fechar</button>
+    </div>
+  </dialog>
+
+  <dialog id="janela-venda">
+    <h3 id="titulo-venda">Venda</h3>
+    <p id="info-venda"></p>
+    <div class="tabela">
+      <table>
+        <thead>
+          <tr><th>Produto</th><th>Qtd.</th><th>Preço</th><th>Subtotal</th><th>Lotes</th></tr>
+        </thead>
+        <tbody id="itens-venda"></tbody>
+      </table>
+    </div>
+    <p class="total">Total: <strong id="total-venda"></strong></p>
+    <div class="botoes">
+      <button type="button" onclick="this.closest('dialog').close()">Fechar</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+  <script src="sales.js"></script>
+  <script>carregarTudo();</script>
+</body>
+</html>
